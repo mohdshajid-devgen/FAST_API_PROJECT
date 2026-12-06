@@ -3,9 +3,15 @@ from sqlalchemy.orm import Session
 from database import engine,SessionLocal
 import models,schemas
 
-models.Base.metadata.create_all(bind=engine)
-
 app = FastAPI()
+
+
+@app.on_event("startup")
+def startup():
+    try:
+        models.Base.metadata.create_all(bind=engine)
+    except Exception as e:
+        print(f"Could not connect to database at startup: {e}")
 
 #db dependencies
 def get_db():
